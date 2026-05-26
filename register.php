@@ -49,9 +49,15 @@
                             <select name="country" id="country" class="form-select w-50"></select><br>
                             <label id="countryError" class="showError"></label><br>
 
-                            <label for="password" class="form-label fw-bold">Password</label>
+                            <!-- <label for="password" class="form-label fw-bold">Password</label>
                             <input type="password" name="password" id="password" class="form-control"><br>
-                            <label id="passwordError" class="showError"></label><br>
+                            <label id="passwordError" class="showError"></label><br> -->
+                            <div class="password-container">
+                                <label for="passwordd" class="form-label fw-bold">Password</label>
+                                <input type="password" id="password" class="form-control" placeholder="Enter Password">
+                                <span class="toggle-icon  fw-bold mt-3" style="font-size: 2.8vh !important; " id="toggleDesktop">Show</span>
+                            </div>
+                            <label id="passwordError" class="showError"></label>
 
                             <label for="confirmPassword" class="form-label fw-bold">Confirm Password</label>
                             <input type="password" name="confirmPassword" id="confirmPassword" class="form-control"><br>
@@ -110,9 +116,16 @@
                             <input type="password" name="password" id="password_m" class="form-control"><br>
                             <label id="passwordError_m" class="showError"></label><br>
 
-                            <label for="confirmPassword_m" class="form-label fw-bold">Confirm Password</label>
+                            <!-- <label for="confirmPassword_m" class="form-label fw-bold">Confirm Password</label>
                             <input type="password" name="confirmPassword_m" id="confirmPassword_m" class="form-control"><br>
-                            <label id="cPasswordError_m" class="showError"></label><br>
+                            <label id="cPasswordError_m" class="showError"></label><br> -->
+
+                            <div class="password-container">
+                                <label for="confirmPassword_m" class="form-label fw-bold">Confirm Password/label>
+                                <input type="password" id="confirmPassword_m" class="form-control" placeholder="Enter Password">
+                                <span class="toggle-icon  fw-bold mt-3" style="font-size: 2.8vh !important; " id="toggleDesktop">Show</span>
+                            </div>
+                            <label id="cPasswordError_m" class="showError"></label>
 
                             <div class="d-flex justify-content-center m-auto my-3">
                                 <input type="submit" value="Sign Up" class="logbtn btn btn-info px-4 fw-bold">
@@ -447,7 +460,27 @@
 
         });
 
+    </script>
+    <script>
+    function setupToggle(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
 
+        if (!input || !icon) return;
+
+        icon.addEventListener("click", function () {
+            if (input.type === "password") {
+                input.type = "text";
+                icon.textContent = "Hide";
+            } else {
+                input.type = "password";
+                icon.textContent = "Show";
+            }
+        });
+    }
+
+    setupToggle("password", "toggleDesktop");
+    setupToggle("password_m", "toggleMobile");
     </script>
     <script src="./bootstrap/bootstrap.bundle.min.js"></script>
 </body>

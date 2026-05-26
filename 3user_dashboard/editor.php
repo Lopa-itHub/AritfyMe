@@ -1,182 +1,270 @@
+<?php
+include_once "../navbar.php";
+include "../dbConnect.php";
 
-    <?php
-    include_once "../navbar.php";
-    include "../dbConnect.php";
+if (!isset($_GET['id'])) {
+    die("Error: Template ID missing.");
+}
 
+$template_id = intval($_GET['id']);
 
-    if (!isset($_GET['id'])) {
-        die("Error: Template ID missing.");
+$qry = "SELECT * FROM templates WHERE id=?";
+$stmt = $con->prepare($qry);
+$stmt->bind_param("i", $template_id);
+$stmt->execute();
+$res = $stmt->get_result();
+$template = $res->fetch_assoc();
+
+$folder = "../templates/" . $template['folder_name']; 
+$templateHTML = $folder . "/" . $template['template_file'];
+$schemaJSON   = $folder . "/" . $template['schema_file'];
+?>
+
+<style>
+    /* PAGE BACKGROUND */
+body {
+    background: #f4f8ff !important;
+}
+
+/* HEADER */
+.editor-header {
+    background: white;
+    border-bottom: 1px solid #d9e6ff;
+}
+
+.section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #226dbf;
+    margin-bottom: 15px;
+}
+
+/* LAYOUT */
+.editor-layout {
+    padding: 20px 40px;
+}
+
+/* PREVIEW SECTION */
+.preview-container {
+    padding-right: 25px;
+}
+
+.iframe-wrapper {
+    width: 100%;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid #e0e8ff;
+    padding: 10px;
+    height: 85vh;
+}
+
+#previewFrame {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+/* FORM SECTION */
+.form-container {
+    margin-top: 6vh;
+    background: white;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid #e0e8ff;
+    height: 87vh;
+    overflow-y: auto;
+}
+
+.edit-form-box label {
+    font-weight: 600;
+}
+
+/* BUTTONS */
+.btn-primary {
+    background: linear-gradient(135deg, #008cff, #3db7ff);
+    border: none;
+}
+
+.btn-primary:hover {
+    opacity: 0.85;
+}
+
+/* SCROLLBAR */
+.form-container::-webkit-scrollbar {
+    width: 6px;
+}
+.form-container::-webkit-scrollbar-thumb {
+    background: #c7d8ff;
+    border-radius: 10px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+    .editor-layout {
+        padding: 20px;
     }
+    .preview-container {
+        padding-right: 0;
+    }
+}
 
-    $template_id = $_GET['id'];
+</style>
 
-    $qry = "SELECT * FROM templates WHERE id=?";
-    $stmt = $con->prepare($qry);
-    $stmt->bind_param("i",$template_id);
-    $stmt->execute();
-    $res = $stmt->get_result();
-    $template = $res->fetch_assoc();
+<div class="editor-page container-fluid">
 
-    $folder = "../templates/" . $template['folder_name']; 
-    $templateHTML = $folder . "/" . $template['template_file'];
-    $schemaJSON   = $folder . "/" . $template['schema_file'];
-    ?>
-
-    <div class="container-fluid bg-light">
-        <div class="row">
-
-            <div class="col-md-8">
-                <h3>Live Preview</h3>
-                <iframe id="previewFrame"></iframe>
-                <div class="downloadBtn">
-                    <button class="btn btn-success w-25" onclick="downloadPDF()">Download PDF</button>
-                </div>
-                
-            </div>
-
-            <div class="col-md-4">
-                <h3>Edit Information</h3>
-                <form id="editForm" enctype="multipart/form-data"></form>
-            </div>
+    <!-- Header Buttons -->
+    <div class="editor-header d-flex justify-content-between align-items-center px-4 py-3">
+        <h3 class="fw-bold text-primary">Template Editor</h3>
+        
+        <div>
+            <button class="btn btn-primary me-2" onclick="downloadPDF()">
+                <i class="bi bi-cloud-download"></i> Download PDF
+            </button>
         </div>
     </div>
 
-    <script>
-        let formData = {}; 
+    <div class="row editor-layout">
 
-        $(document).ready(function() {
+        <!-- Live Preview Section -->
+        <div class="col-md-8 preview-container">
+            <h4 class="section-title">Live Preview</h4>
 
-            $("#previewFrame").attr("src", "<?php echo $templateHTML; ?>");
+            <div class="iframe-wrapper shadow-sm">
+                <iframe id="previewFrame"></iframe>
+            </div>
+        </div>
 
-            $.getJSON("<?php echo $schemaJSON; ?>", function(schema) {
+        <!-- Edit Form Section -->
+        <div class="col-md-4 form-container">
+            <h4 class="section-title">Edit Information</h4>
 
-                schema.fields.forEach(field => {
-                    let html = "";
+            <form id="editForm" class="edit-form-box"></form>
 
-                    if (field.type === "text") {
-                        html = `
-                            <label>${field.label}</label>
-                            <input type="text" class="form-control mb-3"
-                                onkeyup="updateField('${field.id}', this.value)">
-                        `;
-                    }
+        </div>
+    </div>
+</div>
 
-                    if (field.type === "textarea") {
-                        html = `
-                            <label>${field.label}</label>
-                            <textarea class="form-control mb-3"
-                                onkeyup="updateField('${field.id}', this.value)"></textarea>
-                        `;
-                    }
+<script>
+    let formData = {}; 
 
-                    if (field.type === "image") {
-                        html = `
-                            <label>${field.label}</label>
-                            <input type="file" class="form-control mb-3" accept="image/*"
-                                onchange="updateImageField('${field.id}', event)">
-                        `;
-                    }
+    $(document).ready(function() {
 
-                    $("#editForm").append(html);
-                });
+        $("#previewFrame").attr("src", "<?php echo $templateHTML; ?>");
+
+        $.getJSON("<?php echo $schemaJSON; ?>", function(schema) {
+
+            schema.fields.forEach(field => {
+                let html = "";
+
+                if (field.type === "text") {
+                    html = `
+                        <label class="form-label">${field.label}</label>
+                        <input type="text" class="form-control mb-3"
+                            onkeyup="updateField('${field.id}', this.value)">
+                    `;
+                }
+
+                if (field.type === "textarea") {
+                    html = `
+                        <label class="form-label">${field.label}</label>
+                        <textarea class="form-control mb-3"
+                            onkeyup="updateField('${field.id}', this.value)"></textarea>
+                    `;
+                }
+
+                if (field.type === "image") {
+                    html = `
+                        <label class="form-label">${field.label}</label>
+                        <input type="file" class="form-control mb-3" accept="image/*"
+                            onchange="updateImageField('${field.id}', event)">
+                    `;
+                }
+
+                $("#editForm").append(html);
             });
         });
+    });
 
-        // For text, lists, JSON (projects)
-        function updateField(key, value) {
-            formData[key] = value;
+    function updateField(key, value) {
+        formData[key] = value;
+        let doc = document.getElementById("previewFrame").contentWindow.document;
+
+        if (key === "projects") {
+            try {
+                let data = JSON.parse(value);
+                formData[key] = data;
+
+                let html = "";
+                data.forEach(p => {
+                    html += `
+                        <li style="margin-bottom:10px;">
+                            <h3 class="righth3">${p.title}</h3>
+                            <p>${p.description}</p>
+                        </li>
+                    `;
+                });
+
+                $(doc).find("[data-key='projects']").html(html);
+            } catch(e) {
+                console.log("Invalid JSON");
+            }
+            return;
+        }
+
+        if (["skills", "languages", "education"].includes(key)) {
+            let items = value.split(",").map(i => i.trim()).filter(i => i !== "");
+            let html = items.map(i => `<li>${i}</li>`).join("");
+            $(doc).find("[data-key='"+key+"']").html(html);
+            return;
+        }
+
+        let el = $(doc).find("[data-key='"+key+"']");
+        if (el.length) {
+            el[0].textContent = value;
+        }
+    }
+
+    function updateImageField(key, event) {
+        let file = event.target.files[0];
+        let reader = new FileReader();
+
+        reader.onload = function() {
             let doc = document.getElementById("previewFrame").contentWindow.document;
-
-            // Projects (JSON array)
-            if (key === "projects") {
-                try {
-                    let data = JSON.parse(value);
-                    formData[key] = data;
-
-                    let html = "";
-                    data.forEach(p => {
-                        html += `
-                            <li style="margin-bottom:10px;">
-                                <h3 class="righth3">${p.title}</h3>
-                                <p>${p.description}</p>
-                            </li>
-                        `;
-                    });
-
-                    $(doc).find("[data-key='projects']").html(html);
-                } catch(e) {
-                    console.log("Invalid JSON for projects");
-                }
-                return;
-            }
-
-            // Handle list fields
-            if (key === "skills" || key === "languages" || key === "education") {
-                let items = value.split(",").map(i => i.trim()).filter(i => i !== "");
-                formData[key] = items;
-
-                let html = items.map(i => `<li>${i}</li>`).join("");
-                $(doc).find("[data-key='"+key+"']").html(html);
-                return;
-            }
-
-            // Normal text fields (THIS KEEPS STYLE)
             let el = $(doc).find("[data-key='"+key+"']");
-            if (el.length) {
-                el[0].textContent = value;
-            }
-        }
+            el.attr("src", reader.result);
+        };
 
-        // For images
-        function updateImageField(key, event) {
-            let file = event.target.files[0];
-            let reader = new FileReader();
+        reader.readAsDataURL(file);
+    }
 
-            reader.onload = function() {
-                formData[key] = reader.result;
+    async function downloadPDF() {
 
-                let doc = document.getElementById("previewFrame").contentWindow.document;
-                let el = $(doc).find("[data-key='"+key+"']");
-                el.attr("src", reader.result);
-            };
+        const iframe = document.getElementById("previewFrame");
+        const doc = iframe.contentWindow.document;
 
-            reader.readAsDataURL(file);
-        }
+        const A4 = doc.querySelector("#A4");
 
-        // Send JSON to download.php
-        async function downloadPDF() {
+        const cleanHtml = `
+            <!DOCTYPE html>
+            <html>
+            <head><meta charset='UTF-8'></head>
+            <body>${A4.outerHTML}</body>
+            </html>
+        `;
 
-            const iframe = document.getElementById("previewFrame");
-            const doc = iframe.contentWindow.document;
+        let form = document.createElement("form");
+        form.method = "POST";
+        form.action = "../download.php?id=<?php echo $template_id; ?>";
 
-            // Extract the A4 div (correct)
-            const A4 = doc.querySelector("#A4");
+        let input = document.createElement("input");
+        input.type = "hidden";
+        input.name = "cleanHtml";
+        input.value = cleanHtml;
 
-            const cleanHtml = `
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="UTF-8">
-                </head>
-                <body>${A4.outerHTML}</body>
-                </html>
-            `;
+        form.appendChild(input);
+        document.body.appendChild(form);
+        form.submit();
+    }
+</script>
 
-            let form = document.createElement("form");
-            form.method = "POST";
-            form.action = "../download.php?id=<?php echo $template_id; ?>";
-
-            let input = document.createElement("input");
-            input.type = "hidden";
-            input.name = "cleanHtml";
-            input.value = cleanHtml;
-
-            form.appendChild(input);
-            document.body.appendChild(form);
-            form.submit();
-        }
-
-    </script>
-    <?php
-    include_once "../footer.php";
-    ?>
+<?php include_once "../footer.php"; ?>

@@ -291,3 +291,22 @@ input:focus {
     }
 
 }
+
+.password-container {
+    position: relative;
+}
+
+.password-container input {
+    padding-right: 40px; /* space for icon */
+}
+
+.toggle-icon {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 20px;
+    user-select: none;
+}
+
