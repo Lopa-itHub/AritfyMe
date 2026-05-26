@@ -33,12 +33,16 @@
                         <p class="fs-2 fw-bold text-center mt-5" style="color: rgb(51, 123, 152);">LOGIN HERE</p><br>
                         <form class="loginFormDesktop">
                             <label for="email" class="form-label fw-bold">Email</label>
-                            <input type="text" name="email" id="email" class="form-control"><br>
+                            <input type="text" name="email" id="email" class="form-control" placeholder="Enter Email"><br>
                             <label for="emailError" id="emailError" class="showError"></label><br>
 
-                            <label for="password" class="form-label fw-bold">Password</label>
-                            <input type="password" name="password" id="password" class="form-control"><br>
-                            <label for="passwordError" id="passwordError" class="showError"></label><br>
+                            <div class="password-container">
+                                <label for="passwordd" class="form-label fw-bold">Password</label>
+                                <input type="password" id="password" class="form-control" placeholder="Enter Password">
+                                <span class="toggle-icon  fw-bold mt-3" style="font-size: 2.8vh !important; " id="toggleDesktop">Show</span>
+                            </div>
+                            <label id="passwordError" class="showError"></label>
+
 
                             <div class="d-flex justify-content-center m-auto my-3">
                                 <input type="submit" value="Login" class="logbtn btn btn-info px-4 fw-bold">
@@ -78,12 +82,16 @@
 
                         <form class="loginFormMobile">
                             <label for="email_m" class="form-label fw-bold">Email</label>
-                            <input type="email" name="email" id="email_m" class="form-control"><br>
+                            <input type="email" name="email" id="email_m" class="form-control" placeholder="Enter Email"><br>
                             <label for="emailError" id="emailError_m" class="showError"></label><br>
 
-                            <label for="password_m" class="form-label fw-bold">Password</label>
-                            <input type="password" name="password" id="password_m" class="form-control"><br>
-                            <label for="passwordError" id="passwordError_m" class="showError"></label><br>
+                            <div class="password-container">
+                                <label for="passwordd_m" class="form-label fw-bold">Password</label>
+                                <input type="password" id="password_m" class="form-control" placeholder="Enter Password">
+                                <span class="toggle-icon  fw-bold mt-3" style="font-size: 2.8vh !important; " id="toggleMobile">Show</span>
+                            </div>
+                            <label id="passwordError_m" class="showError"></label>
+
 
                             <div class="d-flex justify-content-center m-auto my-3">
                                 <input type="submit" value="Login" class="logbtn btn btn-info px-4 fw-bold">
@@ -267,6 +275,30 @@
 
         });
     </script>
+
+    <script>
+    function setupToggle(inputId, iconId) {
+        const input = document.getElementById(inputId);
+        const icon = document.getElementById(iconId);
+
+        if (!input || !icon) return;
+
+        icon.addEventListener("click", function () {
+            if (input.type === "password") {
+                input.type = "text";
+                icon.textContent = "Hide"; // hide 
+            } else {
+                input.type = "password";
+                icon.textContent = "Show"; // show 
+            }
+        });
+    }
+
+    setupToggle("password", "toggleDesktop");
+    setupToggle("password_m", "toggleMobile");
+    </script>
+
+
     <script src="./bootstrap/bootstrap.bundle.min.js"></script>
 </body>
 </html>

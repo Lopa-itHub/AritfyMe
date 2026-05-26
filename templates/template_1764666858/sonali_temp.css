@@ -1,0 +1,119 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    font-family: 'Arial', sans-serif;
+}
+
+/* A4 size (wkhtmltopdf safe) */
+#A4 {
+    width: 297mm;
+    height: 420mm;
+    background: #ffffff;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* MAIN TABLE */
+.layout-table {
+    width: 100%;
+    height: 100%;
+    border-collapse: collapse;
+}
+
+/* Row spans full height */
+.layout-table tr {
+    height: 297mm;
+}
+
+/* LEFT COLUMN – pastel green theme */
+.left {
+    height: 100%;
+    width: 38%;
+    background: #d9f5e4; /* pastel green */
+    color: #234b32;
+    padding: 10mm;
+    box-sizing: border-box;
+    vertical-align: top;
+    border-right: 2mm solid #b8e6cb; /* middle divider */
+}
+
+/* RIGHT COLUMN */
+.right {
+    height: 100%;
+    width: 62%;
+    padding: 10mm;
+    box-sizing: border-box;
+    vertical-align: top;
+}
+
+/* Profile Picture */
+.profile-pic {
+    width: 40mm;
+    height: 40mm;
+    border-radius: 50%;
+    overflow: hidden;
+    margin-bottom: 8mm;
+    border: 2px solid #b8e6cb;
+}
+
+.profile-pic img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Name Heading */
+.name {
+    font-size: 20pt;
+    font-weight: bold;
+    color: #234b32;
+    margin: 5mm 0 6mm 0;
+}
+
+/* LEFT Headings */
+.lefth2 {
+    font-size: 13pt;
+    margin-top: 7mm;
+    color: #234b32;
+    border-bottom: 1px solid #a3dcb7;
+    padding-bottom: 2mm;
+}
+
+/* RIGHT Headings */
+.righth2 {
+    font-size: 14pt;
+    margin-top: 8mm;
+    color: #145c3a;
+    border-bottom: 1px solid #c8e9d6;
+    padding-bottom: 2mm;
+}
+
+/* Lists */
+ul {
+    margin: 0;
+    padding-left: 5mm;
+    font-size: 11pt;
+}
+
+li {
+    margin-bottom: 2mm;
+}
+
+/* Paragraph text */
+p {
+    margin: 1mm 0;
+    font-size: 11pt;
+}
+
+/* Section spacing */
+.right ul, 
+.left ul {
+    margin-top: 2mm;
+}
+
+/* SIMPLE SAFE SHADOW EFFECT (wkhtmltopdf supports basic shadows) */
+#A4 {
+    box-shadow: 0 0 5mm rgba(0,0,0,0.15);
+}

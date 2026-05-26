@@ -23,8 +23,8 @@ if (!isset($_SESSION['id']) || !isset($_SESSION['user_type'])) {
     <link rel="stylesheet" href="../styles/designerStyles.css">
     <link rel="stylesheet" href="../styles/adminStyles.css">
     <link rel="stylesheet" href="../styles/userStyles.css">
-    <link rel="stylesheet" href="../styles/editor.css">
-    <link rel="stylesheet" href="../styles/template.css">
+    <!-- <link rel="stylesheet" href="../styles/editor.css"> -->
+    <!-- <link rel="stylesheet" href="../styles/template.css"> -->
     <link rel="stylesheet" herf="../styles/show_template_for_admin.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -54,16 +54,16 @@ if (!isset($_SESSION['id']) || !isset($_SESSION['user_type'])) {
 
     <div class="container-fluid">
         <div class="sidebar">
-            <!-- <ul class="navbar-nav ms-auto"> -->
 
                 <?php if ($_SESSION['user_type'] == "user") { ?>
                     <div class="mb-5">
                         <a class="nav-link" href="profile.php"><div class="profile-icon"><?php echo $profileLetter ?></div></a>
+                        <p style="font-size: 4vh;"><?php echo $name ?></p>
                     </div>
                     <div>
                         <a class="nav-link" href="../3user_dashboard/user_dashboard.php">Home</a>
                         <a class="nav-link" href="../3user_dashboard/templates.php">Templates</a>
-                        <a class="nav-link" href="#contact">Review/Contact Us</a>
+                        <a class="nav-link" href="#contact">Review & Contact Us</a>
                     </div>
                     <div class="mb-0 mt-auto">
                         <a class="nav-link fs-4 text-dark" href="../logout.php"><div class="logout-icon"></div></a>
@@ -73,11 +73,11 @@ if (!isset($_SESSION['id']) || !isset($_SESSION['user_type'])) {
                 <?php if ($_SESSION['user_type'] == "designer") { ?>
                     <div class="mb-5">
                         <a class="nav-link" href=""><div class="profile-icon"><?php echo $profileLetter ?></div></a>
+                        <p style="font-size: 4vh;"><?php echo $name ?></p>
                     </div>
                     <div>
                         <a class="nav-link" href="../2designer_dashboard/designer_dashboard.php">Home</a>
                         <a class="nav-link" href="../2designer_dashboard/my_designs.php">My designs</a>
-                        <a class="nav-link" href="../3user_dashboard/templates.php">Templates</a>
                     </div>
                     <div class="mb-0 mt-auto">
                         <a class="nav-link fs-4 text-dark" href="../logout.php"><div class="logout-icon"></div></a>
@@ -99,7 +99,6 @@ if (!isset($_SESSION['id']) || !isset($_SESSION['user_type'])) {
                     </div>   
                 <?php } ?>
 
-            <!-- </ul> -->
         </div>
         <div class="hero">
             
